@@ -1,4 +1,4 @@
-# Demo recording runbook (hard limit 3:00, target 2:45)
+# Demo recording runbook (hard limit 3:00)
 
 Judges score the video on whether it "clearly show[s] the problem, what you built and how Flagsmith fits in". Every scene below names the Flagsmith feature doing the work.
 
@@ -13,27 +13,15 @@ Record at **1440×900**, browser zoom 100%, on the deployed HTTPS URL. Record sc
 
 The seeded traffic gives the same numbers every take, except the price check (±1%).
 
-## Script (2:45)
+## Script
 
-| # | Time | Do | Say |
-|---|---|---|---|
-| 1 | 0:00–0:14 | Landing hero, slow scroll to "Everyone estimates" | "Teams A/B test AI features with Flagsmith. The experiment measures conversions. Nobody checks the token bill until the invoice arrives." |
-| 2 | 0:14–0:24 | Sign in → **Overview** | "FlagLedger runs next to self-hosted Flagsmith. You sign in with your Flagsmith account, and every flag gets its true margin." |
-| 3 | 0:24–0:42 | `search_bar_mode` → **Stream 2,000 live sessions** *(cut the wait)* → point at the verdict card | "Each session is a real Flagsmith SDK call with user traits, sending cost and revenue events into Flagsmith's own warehouse. Flagsmith's experiment says AI search wins: plus 77 percent, 98 percent chance to win." |
-| 4 | 0:42–0:58 | Point at **≈ −$237**, the cohort table, the **Unhealthy** chip | "But it loses 237 dollars a week. Free users search a lot and pay nothing. FlagLedger reports that to Flagsmith Feature Health, so the flag shows Unhealthy there too." |
-| 5 | 0:58–1:18 | **Measure with real Claude calls** *(cut to the result)* → $0.0127, Haiku $0.00036 | "Is the cost guess even right? FlagLedger runs the real feature through Claude and prices each call from the token bill. The guess was close, so the loss is real. Haiku does the same searches 35 times cheaper: the next variant to test." |
-| 6 | 1:18–1:28 | **Why this fix?** | "The fix: break-even is about three AI searches a day, so cap free users at two." |
-| 7 | 1:28–1:44 | **Fix → Approve and apply to Flagsmith** → Flagsmith tab, show the override | "I approve it with my own account. FlagLedger writes a segment override for plan equals free, above the experiment. Pro users stay in the test." |
-| 8 | 1:44–1:58 | Back → **Stream** again *(cut)* → the profit, **Healthy** | "Another week of traffic, and the same feature now makes money. Healthy in Flagsmith again." |
-| 9 | 1:58–2:16 | **Overview** → `login_code_channel` | "It's not tied to this demo. Loginly, a second app, just sent events for its own flag. FlagLedger found it: SMS codes win overall, but starter users lose money." |
-| 10 | 2:16–2:36 | Flagsmith tab: edit the `search_bar_mode` free override to `"daily_quota":10`, save → FlagLedger **Guardrails** → *Changes made in Flagsmith* → flag page drift alert | "And it listens. If someone edits a guardrail in the Flagsmith dashboard, Flagsmith's webhook tells FlagLedger, and it flags the drift." |
-| 11 | 2:36–2:45 | Landing CTA | "Flagsmith picks the winner. FlagLedger checks the bill." |
+The narration, scene by scene with timings, is in **[DEMO_SCRIPT.md](DEMO_SCRIPT.md)** (2:49, checked to fit even when read slowly).
 
 **Flagsmith features shown:** self-hosted open source · SDK with identities and traits · events and the Postgres warehouse · Experimentation verdict · segments, overrides and priorities · Feature Health · environment webhooks · Flagsmith sign-in. The AI analyst and remote config (the analyst's model is the `ai_analyst` flag's value) are in the README, not the video.
 
 ## Before uploading
 
-- Check the length: `ffprobe -v error -show_entries format=duration -of csv=p=0 demo.mp4` must print **less than 180**. If it's over, cut scene 9's second sentence, then scene 6.
+- Check the length: `ffprobe -v error -show_entries format=duration -of csv=p=0 demo.mp4` must print **less than 180**. If it's over, use the cut order at the end of DEMO_SCRIPT.md.
 - Watch it once with the sound off: the numbers on screen should tell the story alone.
 
 ## If something goes wrong
