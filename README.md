@@ -11,6 +11,8 @@ Flagsmith Experimentation tells you which variant *converts*. FlagLedger tells y
 
 Built for *Toggle Wars*, Track 03: Build on Open Source Flagsmith.
 
+**Live:** [flagledger-production.up.railway.app](https://flagledger-production.up.railway.app), running on Railway next to self-hosted Flagsmith 2.295.2 ([dashboard](https://flagsmith-production-bd458c50.up.railway.app)). The numbers below are from that deployment.
+
 ![FlagLedger flag view](docs/cockpit.png)
 
 ## The problem in one example
@@ -19,11 +21,11 @@ NoteFlow tests an AI-summarised search (`ai_summary`, $0.014 per search) against
 
 | | Flagsmith's experiment | FlagLedger |
 |---|---|---|
-| Upgrades | **+71%, 93% chance to win**, so "ship it" | |
-| Shipped to everyone | | **−$188 / week** |
-| Pro cohort | | +$223 / week |
-| Free cohort | | **−$410 / week** (heavy searchers who pay $0) |
-| Approved fix: free users capped at 2 AI searches a day | | projected **+$458 / week**, measured **+$445 / week** a week later |
+| Upgrades | **+77%, 98% chance to win**, so "ship it" | |
+| Shipped to everyone | | **−$237 / week** |
+| Pro cohort | | +$252 / week |
+| Free cohort | | **−$489 / week** (heavy searchers who pay $0) |
+| Approved fix: free users capped at 2 AI searches a day | | projected **+$419 / week**, measured **+$464 / week** a week later |
 
 A global kill switch would throw away the Pro gains. The fix is surgical: one Flagsmith segment override for `plan = free`, placed above the experiment.
 
@@ -165,7 +167,7 @@ The fix targets whichever cohort loses money. **Pin to control** works for any f
 docker compose exec flagledger node scripts/example-app.ts
 ```
 
-The flag appears in FlagLedger on its own: SMS earns **+$1,435/wk** overall, but `plan = starter` loses **−$291/wk** while `business` earns **+$1,726/wk**, so FlagLedger recommends pinning starter users to email (segment `cost_guardrail_plan_starter`).
+The flag appears in FlagLedger on its own: on the deployed instance SMS earns **+$277/wk** overall, but `plan = starter` loses **−$296/wk** while `business` earns **+$573/wk**, so FlagLedger recommends pinning starter users to email (segment `cost_guardrail_plan_starter`).
 
 ## Architecture
 

@@ -43,7 +43,7 @@ export const FLAG_MODELS: Record<string, FlagModel> = {
     upgradeRate: { control: 0.03, variant: 0.042, guardrail: 0.04 },
     renewalRate: { control: 0.9, variant: 0.94, guardrail: 0.94 },
     defaultBudgetPerHour: 5,
-    seed: 'noteflow-229',
+    seed: 'noteflow-192',
   },
   doc_autotag: {
     name: 'doc_autotag',

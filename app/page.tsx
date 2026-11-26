@@ -65,24 +65,24 @@ export default function Landing() {
               <div style={{ padding: '20px 18px', display: 'flex', flexDirection: 'column', gap: 12, borderBottom: '1px dashed var(--line2)' }}>
                 <div className="mono" style={{ fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--faint)' }}>What the experiment says</div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: 44, fontWeight: 600, letterSpacing: '-0.04em', lineHeight: 1 }}>+71%</span>
+                  <span style={{ fontSize: 44, fontWeight: 600, letterSpacing: '-0.04em', lineHeight: 1 }}>+77%</span>
                   <span style={{ fontSize: 14, color: 'var(--muted)' }}>upgrades on <span className="mono" style={{ color: 'var(--fg)' }}>ai_summary</span></span>
-                  <span className="pill pill-ok" style={{ marginLeft: 'auto', color: 'var(--lime)' }}><Check /> 93% chance to win</span>
+                  <span className="pill pill-ok" style={{ marginLeft: 'auto', color: 'var(--lime)' }}><Check /> 98% chance to win</span>
                 </div>
               </div>
               <div className="mono" style={{ padding: '20px 18px', display: 'flex', flexDirection: 'column', gap: 12, fontSize: 14 }}>
                 <div style={{ fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--faint)' }}>What the ledger says</div>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}><span style={{ color: 'var(--fg2)' }}>Extra upgrade revenue</span><span className="leader" /><span className="good">+$927</span></div>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}><span style={{ color: 'var(--fg2)' }}>Extra LLM + compute</span><span className="leader" /><span className="bad">−$1,115</span></div>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}><span style={{ color: 'var(--fg2)' }}>Extra upgrade revenue</span><span className="leader" /><span className="good">+$886</span></div>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}><span style={{ color: 'var(--fg2)' }}>Extra LLM + compute</span><span className="leader" /><span className="bad">−$1,123</span></div>
                 <div style={{ fontSize: 12, color: 'var(--faint)' }}>$0.014 per AI search · 35× the SQL search</div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 14, borderRadius: 12, background: 'var(--pink-tint)', border: '1px solid var(--pink-line)' }}>
                   <span style={{ fontFamily: 'var(--font-sans)', fontWeight: 600 }}>Net margin / week</span>
-                  <span className="bad" style={{ marginLeft: 'auto', fontSize: 26, fontWeight: 500 }}>−$188</span>
+                  <span className="bad" style={{ marginLeft: 'auto', fontSize: 26, fontWeight: 500 }}>−$237</span>
                 </div>
               </div>
             </div>
             <div className="card mono" style={{ position: 'absolute', left: -20, bottom: -24, padding: '10px 14px', borderRadius: 12, fontSize: 12, display: 'flex', alignItems: 'center', gap: 10, background: '#141414', borderColor: 'var(--lime-line)' }}>
-              <Shield /> Fix ready · <span className="good">+$445/wk</span>
+              <Shield /> Fix ready · <span className="good">+$464/wk</span>
             </div>
           </div>
         </div>
@@ -111,7 +111,7 @@ export default function Landing() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
             {[
               ['Cost and conversions never meet', 'Nobody can open a flag and see what it burns per hour, or whether its winning variant earns more than it costs.'],
-              ['The winner can be a loss', 'Free users search the most and pay nothing. A variant that lifts upgrades by 71% can still lose money on their token bill.'],
+              ['The winner can be a loss', 'Free users search the most and pay nothing. A variant that lifts upgrades by 77% can still lose money on their token bill.'],
               ['A kill switch throws away the gains', 'Turning the feature off for everyone loses the Pro users who renew because of it. The fix belongs to one cohort, not the whole flag.'],
             ].map(([t, d]) => (
               <div key={t} className="card" style={{ padding: 26, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -134,11 +134,11 @@ export default function Landing() {
           <div style={{ flex: '1 1 520px', minWidth: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
             <div style={{ padding: 20, borderRadius: 14, background: 'var(--lime-tint)', border: '1px solid var(--lime-line)', display: 'flex', flexDirection: 'column', gap: 8 }}>
               <span className="mono" style={{ fontSize: 12, color: 'var(--muted)' }}>plan = pro · ai_summary</span>
-              <span className="mono good" style={{ fontSize: 34, fontWeight: 500 }}>+$223<span style={{ fontSize: 14, color: 'var(--muted)' }}>/wk</span></span>
+              <span className="mono good" style={{ fontSize: 34, fontWeight: 500 }}>+$252<span style={{ fontSize: 14, color: 'var(--muted)' }}>/wk</span></span>
             </div>
             <div style={{ padding: 20, borderRadius: 14, background: 'var(--pink-tint)', border: '1px solid var(--pink-line)', display: 'flex', flexDirection: 'column', gap: 8 }}>
               <span className="mono" style={{ fontSize: 12, color: 'var(--muted)' }}>plan = free · ai_summary</span>
-              <span className="mono bad" style={{ fontSize: 34, fontWeight: 500 }}>−$410<span style={{ fontSize: 14, color: 'var(--muted)' }}>/wk</span></span>
+              <span className="mono bad" style={{ fontSize: 34, fontWeight: 500 }}>−$489<span style={{ fontSize: 14, color: 'var(--muted)' }}>/wk</span></span>
             </div>
           </div>
         </div>
@@ -210,9 +210,9 @@ flagsmith.trackEvent('cost', {
             </Step>
             <Step n="Step 2" title="See net margin per cohort" text="Exposures, conversions and cost are joined by identity and trait, so you see which variant and which cohort earn or burn.">
               <div className="code mono" style={{ whiteSpace: 'normal', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>pro · ai_summary</span><span className="good">+$223</span></div>
-                <div style={{ height: 8, borderRadius: 4, background: '#1a1a1a' }}><div style={{ width: '54%', height: '100%', borderRadius: 4, background: 'linear-gradient(90deg, #6fb000, #a3e635)' }} /></div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>free · ai_summary</span><span className="bad">−$410</span></div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>pro · ai_summary</span><span className="good">+$252</span></div>
+                <div style={{ height: 8, borderRadius: 4, background: '#1a1a1a' }}><div style={{ width: '52%', height: '100%', borderRadius: 4, background: 'linear-gradient(90deg, #6fb000, #a3e635)' }} /></div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>free · ai_summary</span><span className="bad">−$489</span></div>
                 <div style={{ height: 8, borderRadius: 4, background: '#1a1a1a' }}><div style={{ width: '100%', height: '100%', borderRadius: 4, background: 'linear-gradient(90deg, #e8467c, #ff6b98)' }} /></div>
               </div>
             </Step>

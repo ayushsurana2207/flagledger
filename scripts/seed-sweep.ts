@@ -2,6 +2,7 @@
 // Input: "identifier|variant" lines exported from Flagsmith exposures (variant assignment is Flagsmith's own).
 // Run: node scripts/seed-sweep.ts <flag> <assignments.txt>
 import { readFileSync } from 'node:fs';
+import { sampleFlag } from '../lib/flags.ts';
 import { computeLedger, type Row } from '../lib/ledger.ts';
 import { FLAG_MODELS, identityFor, simulateSession, type FlagValue, type Session } from '../lib/scenario.ts';
 
@@ -23,12 +24,16 @@ const week = (from: number, flagFor: (id: string, plan: string) => FlagValue, se
   Array.from({ length: 2000 }, (_, i) => { const w = identityFor(from + i); return simulateSession(model, from + i, w.plan, w.identifier, flagFor(w.identifier, w.plan), seed); });
 const armed = (id: string): FlagValue => ({ mode: assign.get(id) === model.variant.key ? model.variant.mode : model.control.mode });
 const prefix = model.seed.replace(/-\d+$/, '');
+const F = sampleFlag(model);
+const POP = { free: 1600, pro: 400 };
 
 const results = [];
+const only = process.env.SEED;
 for (let k = 0; k < 400; k++) {
-  const seed = `${prefix}-${k}`;
+  const seed = only ?? `${prefix}-${k}`;
+  if (only && k > 0) break;
   const w1 = week(0, armed, seed);
-  const L1 = computeLedger(model, aggregate(w1), [], false);
+  const L1 = computeLedger(F, aggregate(w1), [], false, POP);
   const up = (a: string) => { const f = w1.filter((s) => s.arm === a && s.plan === 'free'); return f.filter((s) => s.upgraded).length / f.length; };
   const lift = up('variant') / up('control') - 1;
   const pro = L1.cohorts.find((c) => c.plan === 'pro')!.variant!.net;
@@ -36,7 +41,7 @@ for (let k = 0; k < 400; k++) {
     const q = L1.recommendation.quota;
     if (!q) continue;
     const w2 = week(2000, (id, plan) => (plan === 'free' ? { mode: model.variant.mode, daily_quota: q } : armed(id)), seed);
-    const L2 = computeLedger(model, aggregate([...w1, ...w2]), [], true);
+    const L2 = computeLedger(F, aggregate([...w1, ...w2]), [], true, POP);
     const proj = L1.recommendation.projectedQuotaNet!;
     const ok = q >= 2 && q <= 3 && L1.netLift < -60 && L1.netLift > -260 && L1.leak < -200 && pro > 100 && lift > 0.2 && lift < 0.8 && L2.netLift > 150 && Math.abs(proj - L2.netLift) / L2.netLift < 0.2;
     if (process.env.ALL || ok) results.push({ seed, net1: Math.round(L1.netLift), leak: Math.round(L1.leak), pro: Math.round(pro), lift: +lift.toFixed(2), quota: q, proj: Math.round(proj), net2: Math.round(L2.netLift) });

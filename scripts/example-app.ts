@@ -42,12 +42,18 @@ const rng = (n: number) => { let x = (n * 2654435761) >>> 0; return () => ((x = 
 
 async function main() {
   await ensureFlag();
-  const fs = new Flagsmith({ environmentKey: state.serverKey, apiUrl: `${API}/api/v1/`, enableEvents: true, eventProcessorConfig: { eventsApiUrl: `${API}/api/` } });
-  for (let i = 0; i < USERS; i += 20) {
-    await Promise.all(Array.from({ length: Math.min(20, USERS - i) }, async (_, k) => {
+  const fs = new Flagsmith({ environmentKey: state.serverKey, apiUrl: `${API}/api/v1/`, requestTimeoutSeconds: 10, enableEvents: true, eventProcessorConfig: { eventsApiUrl: `${API}/api/` } });
+  // Hosted proxies can return a stray 502 under bursts; retry with backoff like a real client.
+  const flagsFor = async (id: string, traits: Record<string, string>) => {
+    for (let t = 1; ; t++) {
+      try { return await fs.getIdentityFlags(id, traits); } catch (e) { if (t >= 5) throw e; await new Promise((r) => setTimeout(r, 400 * t)); }
+    }
+  };
+  for (let i = 0; i < USERS; i += 10) {
+    await Promise.all(Array.from({ length: Math.min(10, USERS - i) }, async (_, k) => {
       const n = i + k + 1, identifier = `loginly_${n}`, plan = n % 10 < 7 ? 'starter' : 'business';
       const p = PLANS[plan];
-      const channel = (await fs.getIdentityFlags(identifier, { plan })).getFlag(FLAG).value === 'sms' ? 'sms' : 'email';
+      const channel = (await flagsFor(identifier, { plan })).getFlag(FLAG).value === 'sms' ? 'sms' : 'email';
       // The event contract: feature, variant ('control' for the default), plan; units/paid_units let FlagLedger price usage.
       const metadata = { feature: FLAG, variant: channel === 'sms' ? 'sms' : 'control', plan, seq: n };
       const codes = p.logins;
