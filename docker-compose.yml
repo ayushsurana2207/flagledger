@@ -1,0 +1,99 @@
+# FlagLedger + self-hosted Flagsmith with Experimentation (events stored in Flagsmith's own Postgres).
+# Based on https://github.com/Flagsmith/flagsmith/blob/main/docker-compose.yml
+# All secrets and public hosts come from .env (copy .env.example).
+
+x-flagsmith-env: &flagsmith-env
+  DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/flagsmith
+  USE_POSTGRES_FOR_ANALYTICS: 'true'
+  ENVIRONMENT: production
+  DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-*}
+  CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-}
+  FLAGSMITH_DOMAIN: ${FLAGSMITH_DOMAIN:-localhost:8000}
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY in .env}
+  WAREHOUSE_CREDENTIALS_SECRET: ${WAREHOUSE_CREDENTIALS_SECRET:?set WAREHOUSE_CREDENTIALS_SECRET in .env}
+  TASK_RUN_METHOD: TASK_PROCESSOR
+  PROMETHEUS_ENABLED: 'true'
+  EXPERIMENTATION_ENABLED: 'true'
+  # Flagsmith blocks webhooks to private addresses (SSRF guard); exempt only the FlagLedger container.
+  SSRF_ALLOWED_HOSTS: ${SSRF_ALLOWED_HOSTS:-flagledger.internal}
+
+volumes:
+  pgdata:
+  flagledger-state:
+
+services:
+  postgres:
+    image: postgres:15.5-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      POSTGRES_DB: flagsmith
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - 127.0.0.1:${POSTGRES_PORT:-5432}:5432 # local dev only (npm run dev); not exposed publicly
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -d flagsmith -U postgres']
+      interval: 2s
+      timeout: 2s
+      retries: 20
+      start_period: 20s
+
+  migrate-db:
+    image: docker.flagsmith.com/flagsmith/flagsmith:latest
+    command: [migrate]
+    environment:
+      <<: *flagsmith-env
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  flagsmith:
+    image: docker.flagsmith.com/flagsmith/flagsmith:latest
+    restart: unless-stopped
+    command: [serve]
+    environment:
+      <<: *flagsmith-env
+    ports:
+      - ${FLAGSMITH_PORT:-8000}:8000
+    depends_on:
+      migrate-db:
+        condition: service_completed_successfully
+
+  flagsmith-task-processor:
+    image: docker.flagsmith.com/flagsmith/flagsmith:latest
+    restart: unless-stopped
+    command: [run-task-processor]
+    environment:
+      <<: *flagsmith-env
+    depends_on:
+      migrate-db:
+        condition: service_completed_successfully
+
+  flagledger:
+    build: .
+    restart: unless-stopped
+    networks:
+      default:
+        aliases: [flagledger.internal] # dotted name: Flagsmith's webhook URL validator needs one
+    environment:
+      FLAGSMITH_INTERNAL_API_URL: http://flagsmith:8000
+      FLAGLEDGER_INTERNAL_URL: http://flagledger.internal:3000
+      FLAGSMITH_DASHBOARD_URL: ${FLAGSMITH_DASHBOARD_URL:-http://localhost:8000}
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/flagsmith
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      DEMO_RESET_TOKEN: ${DEMO_RESET_TOKEN:-}
+      FLAGLEDGER_PUBLIC_URL: ${FLAGLEDGER_PUBLIC_URL:-http://localhost:3000}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Plain-HTTP local runs need non-Secure cookies; docker-compose.prod.yml turns this off behind HTTPS.
+      INSECURE_COOKIES: ${INSECURE_COOKIES:-true}
+    volumes:
+      - flagledger-state:/data
+    ports:
+      - ${FLAGLEDGER_PORT:-3000}:3000
+    depends_on:
+      flagsmith:
+        condition: service_started

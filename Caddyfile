@@ -1,0 +1,12 @@
+{$FLAGLEDGER_HOST} {
+	encode gzip
+	# flush_interval -1 keeps the live traffic stream (Server-Sent Events) unbuffered
+	reverse_proxy flagledger:3000 {
+		flush_interval -1
+	}
+}
+
+{$FLAGSMITH_HOST} {
+	encode gzip
+	reverse_proxy flagsmith:8000
+}

@@ -1,0 +1,37 @@
+# Single-VPS production: Caddy terminates HTTPS (automatic Let's Encrypt) for both apps.
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Needs in .env: FLAGLEDGER_HOST, FLAGSMITH_HOST (DNS A records pointing at this server).
+services:
+  postgres:
+    ports: !reset []
+  flagsmith:
+    ports: !reset []
+    environment:
+      FLAGSMITH_DOMAIN: ${FLAGSMITH_HOST:?set FLAGSMITH_HOST}
+      DJANGO_ALLOWED_HOSTS: ${FLAGSMITH_HOST},flagsmith
+      CSRF_TRUSTED_ORIGINS: https://${FLAGSMITH_HOST}
+  flagsmith-task-processor:
+    environment:
+      FLAGSMITH_DOMAIN: ${FLAGSMITH_HOST}
+      DJANGO_ALLOWED_HOSTS: ${FLAGSMITH_HOST},flagsmith
+  flagledger:
+    ports: !reset []
+    environment:
+      FLAGSMITH_DASHBOARD_URL: https://${FLAGSMITH_HOST}
+      FLAGLEDGER_PUBLIC_URL: https://${FLAGLEDGER_HOST}
+      INSECURE_COOKIES: 'false'
+      DEMO_RESET_TOKEN: ${DEMO_RESET_TOKEN:?set DEMO_RESET_TOKEN for a public demo}
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ['80:80', '443:443']
+    environment:
+      FLAGLEDGER_HOST: ${FLAGLEDGER_HOST:?set FLAGLEDGER_HOST}
+      FLAGSMITH_HOST: ${FLAGSMITH_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [flagledger, flagsmith]
+
+volumes:
+  caddy-data:
