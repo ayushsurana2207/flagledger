@@ -94,7 +94,7 @@ export async function saveAnalysis(a: { flag: string; fingerprint: string; model
 // Sandbox reset: forget FlagLedger's own history for a flag (or everything).
 export async function clearStore(flag?: string) {
   await ensureSchema();
-  for (const t of ['guardrail_log', 'health_state', 'analyses', 'rate_cards']) {
+  for (const t of ['guardrail_log', 'health_state', 'analyses', 'rate_cards', 'flag_changes']) {
     if (flag) await db().query(`DELETE FROM flagledger.${t} WHERE flag = $1`, [flag]);
     else await db().query(`DELETE FROM flagledger.${t}`);
   }
