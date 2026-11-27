@@ -4,7 +4,7 @@ Narration to read aloud, scene by scene. Setup and troubleshooting are in [DEMO_
 
 **How to read it:** talk to one person, not an audience, and smile on the first line. Each scene's *Time* already includes the on-screen action, so after a line, let the screen breathe for a second. Record scene by scene and cut every wait (the streams, the price check, page loads).
 
-**Numbers:** the narration rounds on purpose ("more than seventy percent", "over two hundred dollars"). Flagsmith's verdict and the week's totals shift a little between takes, and the price check re-prices everything, so the screen carries the exact figures.
+**Numbers:** the narration rounds on purpose ("more than seventy percent", "loses money"). Flagsmith's verdict and the week's totals shift a little between takes, and the price check re-prices everything, so the screen carries the exact figures.
 
 ---
 
@@ -26,7 +26,7 @@ Narration to read aloud, scene by scene. Setup and troubleshooting are in [DEMO_
 ### 4 · …but it loses money · 0:49–1:07
 **Screen:** True net margin (≈ −$237), the cohort table, the **Unhealthy** chip.
 
-> Not so fast. At full rollout, it loses over two hundred dollars a week. Pro users pay their way. Free users search all day and never pay. So FlagLedger tells Flagsmith this flag is unhealthy.
+> Not so fast. At full rollout, it actually loses money, every single week. Pro users pay their way. Free users search all day and never pay. So FlagLedger tells Flagsmith this flag is unhealthy.
 
 ### 5 · Is the cost even right? · 1:07–1:30
 **Screen:** **Measure with real Claude calls** *(cut to the result)* → measured price, then the Haiku card.
