@@ -7,3 +7,4 @@ out/
 .flagledger/
 .DS_Store
 tsconfig.tsbuildinfo
+*.mp4

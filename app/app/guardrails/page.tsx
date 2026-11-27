@@ -21,8 +21,10 @@ export default async function Guardrails() {
     }))),
     flagChanges(30).catch(() => []),
   ]);
-  // A webhook within a minute of a FlagLedger approve/revert on the same flag is FlagLedger's own write.
-  const ours = (c: { flag: string; at: string }) => history.some((h) => h.flag === c.flag && Math.abs(new Date(h.at).getTime() - new Date(c.at).getTime()) < 60_000);
+  // FlagLedger's own write: within a minute of an approval on the same flag AND serving the value it approved.
+  // An edit right after an approval with a different value is someone else's change (drift), not ours.
+  const ours = (c: { flag: string; at: string; value: string | null }) => history.some((h) =>
+    h.flag === c.flag && h.action === 'applied' && h.value === c.value && Math.abs(new Date(h.at).getTime() - new Date(c.at).getTime()) < 60_000);
   const active = live.filter((l) => l.status?.active);
   return (
     <main className="page">
